@@ -93,22 +93,22 @@ def is_spam(email):
     words = set(re.findall(r"[a-z0-9]+", email.lower()))
     return len(words & spam_word_set) >= 5
 
-# tests the rule on the training data
-df_train = pd.concat([df_train_not_spam, df_train_spam]).dropna(subset=["email"])
-predictions = df_train["email"].apply(is_spam).astype(int)
-labels = df_train["label"]
+# tests the rule on the testing data
+df_test = pd.concat([df_test_not_spam, df_test_spam])
+predictions = df_test["email"].fillna("").apply(is_spam).astype(int)
+labels = df_test["label"]
 
 true_positives = ((predictions == 1) & (labels == 1)).sum()   # spam caught
 false_positives = ((predictions == 1) & (labels == 0)).sum()  # not spam wrongly labeled spam
 false_negatives = ((predictions == 0) & (labels == 1)).sum()  # spam missed
 true_negatives = ((predictions == 0) & (labels == 0)).sum()   # not spam correctly passed
 
-accuracy = (true_positives + true_negatives) / len(df_train)
+accuracy = (true_positives + true_negatives) / len(df_test)
 precision = true_positives / (true_positives + false_positives)  # of emails labeled spam, how many really are
 recall = true_positives / (true_positives + false_negatives)     # of real spam, how much got caught
 
 print()
-print("results on training data")
+print("results on testing data")
 print("spam caught:", true_positives, "| spam missed:", false_negatives)
 print("not spam wrongly labeled spam:", false_positives, "| not spam correctly passed:", true_negatives)
 print("accuracy:", round(accuracy, 3))
